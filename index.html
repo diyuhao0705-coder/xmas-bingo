@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>圣诞宾果卡生成器</title>
-<meta name="claude:search" content="A Christmas bingo card generator that makes any number of unique 5×5 picture bingo cards with Chinese and Japanese labels, two per A4 sheet, and downloads them as a printable PDF. It also prints cut-out caller slips and has an on-screen random draw for the host. Pine green page with red and gold accents; also called picture bingo, holiday bingo or ビンゴカード.">
+<meta name="claude:search" content="A Christian Christmas bingo card generator with nativity pictures (baby Jesus, Mary, shepherds, magi, star of Bethlehem) that makes any number of unique 5×5 picture bingo cards with Chinese and Japanese labels, two per A4 sheet, and downloads them as a printable PDF. It also prints cut-out caller slips and has an on-screen random draw for the host. Pine green page with red and gold accents; also called picture bingo, holiday bingo or ビンゴカード.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zcool-kuaile@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zen-maru-gothic@5.3.2/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mountains-of-christmas@5.3.1/700.css">
@@ -135,7 +135,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="hint" style="margin:0">没有纸签也可以用这里在屏幕上随机抽。人多时常会几个人同时 BINGO，可以改成“连成两条线才算赢”。</p>
 <div class="host">
   <div class="ball">
-    <div id="dE">🎄</div>
+    <div id="dE">⭐</div>
     <div id="dZ">准备开始</div>
     <div id="dJ">はじめましょう</div>
     <div class="row">
@@ -158,7 +158,7 @@ footer{font-size:14px;color:var(--mute)}
 {
 document.querySelectorAll('.nojs').forEach(e=>e.remove());
 const $=id=>document.getElementById(id);
-const KEY='xmasBingo.v2';
+const KEY='xmasBingo.v3';
 const RED='#c8102e',GRN='#17603f',INK='#333',PINK='#fdf0f0',GOLD='#fff1bf';
 const FZ='"ZCOOL KuaiLe","Zen Maru Gothic","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
 const FJ='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo","Noto Sans JP",sans-serif';
@@ -167,85 +167,41 @@ const FX='"Mountains of Christmas","ZCOOL KuaiLe",Georgia,serif';
 const RULE_Z='横、竖、斜连成一条线，就喊 BINGO！';
 const RULE_J='たて・よこ・ななめ一列そろったら「ビンゴ！」';
 const SLIP_H='叫号签：沿虚线剪开，放进箱子里抽　／　呼び出しカード（切り取って使います）';
-const LIBTXT=`🎄|圣诞树|クリスマスツリー|1
-⭐|星星|ほし|1
-🔔|铃铛|ベル|1
+const LIBTXT=`👶|婴孩耶稣|幼子イエス|1
+👩|马利亚|マリア|1
+🧔|约瑟|ヨセフ|1
+👪|圣家|聖家族|1
 👼|天使|てんし|1
-🕯️|蜡烛|ろうそく|1
-🎁|礼物|プレゼント|1
-🎅|圣诞老人|サンタクロース|1
-🦌|驯鹿|トナカイ|1
-⛄|雪人|雪だるま|1
-❄️|雪花|雪の結晶|1
-🧦|圣诞袜|くつした|1
-🍪|饼干|クッキー|1
-🎂|蛋糕|ケーキ|1
-🍓|草莓|いちご|1
-🍗|烤鸡|チキン|1
-🍬|糖果|キャンディ|1
+⭐|伯利恒之星|ベツレヘムの星|1
+👨‍🌾|牧羊人|羊飼い|1
 🐑|小羊|ひつじ|1
+👑|东方博士|東方の博士|1
+🎁|博士的礼物|博士の贈り物|1
 🐫|骆驼|らくだ|1
-👑|东方三博士|東方の三博士|1
-👶|婴孩耶稣|幼子イエス|1
-📖|圣经|聖書|1
-⛪|教会|きょうかい|1
-🙏|祷告|お祈り|1
-🎵|赞美诗|賛美歌|1
-🕊️|和平鸽|はと|1
-❤️|爱|あい|1
+🐂|牛|うし|1
+🌾|马槽|飼い葉おけ|1
+🏘️|伯利恒|ベツレヘム|1
 🌙|平安夜|聖夜|1
-✨|荣光|栄光|1
-🎺|号角|ラッパ|1
-💌|圣诞卡|カード|1
-🎀|蝴蝶结|リボン|1
-🧣|围巾|マフラー|1
-🧤|手套|てぶくろ|1
-🛷|雪橇|そり|1
-💡|彩灯|イルミネーション|1
-✝️|十字架|じゅうじか|0
-🙌|哈利路亚|ハレルヤ|0
-👪|家人|かぞく|0
-🤝|朋友|ともだち|0
-😊|笑容|えがお|0
-🤶|圣诞老奶奶|サンタのおくさん|0
-🐄|牛|うし|0
-🌾|稻草|わら|0
-🏠|房子|いえ|0
-🌍|世界|せかい|0
-🌃|夜晚|よる|0
-🌨️|下雪|ゆき|0
-🏔️|雪山|ゆきやま|0
-⛸️|滑冰|スケート|0
-🎿|滑雪|スキー|0
-🐧|企鹅|ペンギン|0
-🧸|小熊玩偶|くまのぬいぐるみ|0
-🚂|小火车|きしゃ|0
-🎈|气球|ふうせん|0
-🎉|派对|パーティー|0
-🎹|钢琴|ピアノ|0
-🎸|吉他|ギター|0
-🥁|鼓|たいこ|0
-🎻|小提琴|バイオリン|0
-☕|热可可|ココア|0
-🥛|牛奶|ミルク|0
-🍞|面包|パン|0
-🍎|苹果|りんご|0
-🍊|橘子|みかん|0
-🍫|巧克力|チョコレート|0
-🧁|杯子蛋糕|カップケーキ|0
-🍙|饭团|おにぎり|0
-🍕|披萨|ピザ|0
-🥤|果汁|ジュース|0
-💐|花束|はなたば|0
-🕰️|时钟|とけい|0
-📸|照片|しゃしん|0
-✉️|信|てがみ|0
-🐕|小狗|いぬ|0
-🐈|小猫|ねこ|0`;
+✨|荣耀归神|神に栄光|1
+🕊️|平安|平和|1
+❤️|爱|愛|1
+😊|喜乐|喜び|1
+🙏|祷告|お祈り|1
+📖|圣经|聖書|1
+📜|先知的预言|預言|1
+⛪|教会|きょうかい|1
+🔔|教会钟声|教会の鐘|1
+✝️|十字架|じゅうじか|1
+🎵|赞美诗|賛美歌|1
+🙌|哈利路亚|ハレルヤ|1
+🕯️|降临节蜡烛|アドベント|1
+🌅|世上的光|世の光|1
+🍞|生命的粮|いのちのパン|1
+📯|好消息|よい知らせ|1`;
 const LIB=LIBTXT.split('\n').map(l=>{const [e,z,j,d]=l.split('|').map(x=>x.trim());return{e,z,j,d:d==='1'}});
 const K=it=>it.e+'|'+it.z;
 const DEFSEL=LIB.filter(it=>it.d).map(K);
-const PAL=[...new Set([...LIB.map(it=>it.e),...('☃️🌲🌟💫🎊🍭🍰🥧🍩🐎🐓🐟🏡🔥🎶🌈☀️🌸🍀🐰🐻🦊🐼🐥⚽🚗✈️⛵'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[])])];
+const PAL=[...new Set([...LIB.map(it=>it.e),...('🌟💫🤲🐟🍇🌿🌳☀️💧🔥🐐🐄🐎🫏👣🤝💐🌸🏠🎶🎼👂⚓🦁🕰️🗺️💒👨👧👦👵👴'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[])])];
 
 const S={n:55,t:'圣诞宾果',tj:'クリスマスビンゴ',sub:'教会圣诞家庭聚会 ／ 教会クリスマス家族会',free:'FREE',slips:true,sel:DEFSEL,custom:[],seed:(Math.random()*1e9)|0,drawn:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -282,13 +238,14 @@ function tx(c,s,x,y,fam,size,col,maxW,wt=''){
 }
 
 // one card = A5 portrait (148.5 × 210 mm); s = px per mm
+function star(c,x,y,r,col){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.42:r;c.lineTo(x+d*Math.cos(a),y+d*Math.sin(a))}c.closePath();c.fillStyle=col;c.fill()}
 function drawCard(c,ox,oy,s,cd,no){
   const X=v=>ox+v*s,Y=v=>oy+v*s,P=v=>v*s;
   rr(c,X(6),Y(6),P(136.5),P(198),P(5));c.lineWidth=P(1.6);c.strokeStyle=RED;c.stroke();
   rr(c,X(8.3),Y(8.3),P(131.9),P(193.4),P(3.4));c.lineWidth=P(.45);c.strokeStyle=GRN;c.stroke();
   tx(c,'No.'+String(no).padStart(3,'0'),X(134),Y(12.6),FJ,P(3),'#888',0,'700');
-  tx(c,'🎄',X(21),Y(24),FE,P(10),INK);
-  tx(c,'🎄',X(127.5),Y(24),FE,P(10),INK);
+  star(c,X(21),Y(24.5),P(5.2),'#e0a800');
+  star(c,X(127.5),Y(24.5),P(5.2),'#e0a800');
   tx(c,S.t,X(74.25),Y(20.5),FZ,P(10.5),RED,P(88));
   tx(c,S.tj,X(74.25),Y(29.6),FJ,P(5),GRN,P(88),'700');
   tx(c,S.sub,X(74.25),Y(36.6),FZ,P(3.7),INK,P(118));
@@ -455,7 +412,7 @@ const ro=new ResizeObserver(()=>show());ro.observe($('pv'));
 
 function renderDraw(){
   const last=items[S.drawn[S.drawn.length-1]];
-  $('dE').textContent=last?last.e:'🎄';
+  $('dE').textContent=last?last.e:'⭐';
   $('dZ').textContent=last?last.z:'准备开始';
   $('dJ').textContent=last?last.j:'はじめましょう';
   $('dc').textContent=`已抽 ${S.drawn.length} / ${items.length} 个（按顺序）`;
