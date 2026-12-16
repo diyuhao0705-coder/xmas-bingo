@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣诞宾果卡生成器</title>
+<meta name="claude:search" content="A Christmas bingo card generator that makes any number of unique 5×5 picture bingo cards with Chinese and Japanese labels, two per A4 sheet, and downloads them as a printable PDF. It also prints cut-out caller slips and has an on-screen random draw for the host. Pine green page with red and gold accents; also called picture bingo, holiday bingo or ビンゴカード.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zcool-kuaile@5.3.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zen-maru-gothic@5.3.2/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mountains-of-christmas@5.3.1/700.css">
+<style>
+:root{color-scheme:dark;--bg:#0d3a2a;--panel:#14503a;--line:#2b6b51;--ink:#fbf6ea;--mute:#c9dccf;--red:#d62839;--gold:#f4c95d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--red);padding-block:clamp(18px,3vw,36px)}
+h1{font:400 clamp(32px,5vw,50px)/1.05 "ZCOOL KuaiLe","PingFang SC",sans-serif;margin:0}
+header p{margin:8px 0 0;font-size:16px;max-width:70ch}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 14px}
+input[type=text],input[type=number],textarea{display:block;width:100%;margin-top:4px;font:16px/1.4 inherit;font-family:inherit;color:#1f1f1f;background:#fffdf7;border:0;border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:260px;font-size:15px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--gold)}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--gold);border-color:var(--gold);color:#3a2600}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#msg{min-height:1.5em;margin:12px 0 0;font-size:15px;color:var(--gold)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 8px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#pl{text-align:center;font-size:15px}
+#pv{display:flex;justify-content:center}
+#cv{display:block;background:#fff;border-radius:4px;box-shadow:0 10px 30px #0006}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0;text-align:center}
+#host{background:var(--panel)}
+.warn{background:#fff1bf;color:#222;margin:0;padding:14px 16px;border-radius:0}
+p.warn{border-radius:10px;grid-column:1/-1}
+#lib{border-top:1px solid var(--line)}
+h3{font-size:20px;margin:32px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:16px}
+.tile{position:relative;min-height:108px;border-radius:14px;border:2px dashed var(--line);background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;font-weight:400;line-height:1.2}
+.tile .e{font:34px/1.1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;opacity:.4}
+.tile .z{font-size:15px;font-weight:700}.tile .j{font-size:13px}
+.tile[aria-pressed=true]{background:#fffdf7;border:2px solid var(--gold);color:#17603f}
+.tile[aria-pressed=true] .e{opacity:1}.tile[aria-pressed=true] .z{color:var(--red)}
+.x{position:absolute;top:2px;right:2px;width:30px;height:30px;border-radius:50%;background:#0002;font-size:16px;display:grid;place-items:center}
+.add{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.add label{margin:0}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pal button{font:26px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;min-width:46px;padding:0 6px;border:0;border-radius:10px;background:#ffffff14}
+.pal button:hover{background:#ffffff30}
+h2{font:400 clamp(28px,4vw,40px)/1.1 "ZCOOL KuaiLe","PingFang SC",sans-serif;margin:0 0 6px}
+.host{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:18px}
+@media(max-width:820px){.host{grid-template-columns:minmax(0,1fr)}}
+.ball{background:#fffdf7;color:#222;border-radius:20px;padding:20px;text-align:center;border:6px solid var(--gold)}
+#dE{font-size:84px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#dZ{font:400 34px/1.2 "ZCOOL KuaiLe","PingFang SC",sans-serif;color:var(--red);margin-top:6px}
+#dJ{font-size:22px;font-weight:700;color:#17603f}
+.ball .row{justify-content:center;margin-top:16px}
+.ball button{border-color:#17603f;color:#17603f}
+.ball button.main{background:var(--red);border-color:var(--red);color:#fff}
+#dc{font-size:15px;color:var(--mute);margin:0 0 10px}
+#hist{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#hist li{background:#fffdf7;color:#222;border-radius:999px;padding:6px 14px;font-size:15px}
+#hist li:last-child{background:var(--gold)}
+footer{font-size:14px;color:var(--mute)}
+#ended{display:none;min-height:100vh;place-items:center;text-align:center}
+.ended body>*{display:none!important}.ended body>#ended{display:grid!important}
+</style>
+</head>
+<body>
+<script>if(Date.now()>=new Date(2027,0,1).getTime())document.documentElement.classList.add('ended')</script>
+<div id="ended" class="band"><div><h1>活动已结束</h1><p>圣诞宾果卡生成器的开放期间（至 2026 年 12 月 31 日）已经结束。谢谢大家，圣诞快乐！<br>クリスマスビンゴの公開期間は終了しました。メリークリスマス！</p></div></div>
+<header class="band"><div class="wrap">
+<h1>圣诞宾果卡生成器</h1>
+<p>クリスマスビンゴ ・ 中日双语图案卡。自动生成互不重复的卡片，下载 PDF 后用 A4 纸打印，每页 2 张。</p>
+</div></header>
+
+<div class="nojs band warn"><div class="wrap"><b>现在的打开方式运行不了这个工具。</b>QQ、微信的文件预览，以及 iPhone 的“文件”App，都只显示网页、不运行里面的程序，所以下面的预览和图案都是空的。请把文件传到电脑上，用 Chrome、Edge 或 Safari 打开。</div></div>
+<main class="band"><div class="wrap">
+<form id="f" autocomplete="off">
+  <label>卡片张数（参加人数 + 几张备用）<input type="number" id="n" min="1" max="300" inputmode="numeric" value="55"></label>
+  <label>卡片标题（中文）<input type="text" id="t" maxlength="20" value="圣诞宾果"></label>
+  <label>卡片标题（日文）<input type="text" id="tj" maxlength="24" value="クリスマスビンゴ"></label>
+  <label>活动名称（可留空）<input type="text" id="sub" maxlength="40" value="教会圣诞家庭聚会 ／ 教会クリスマス家族会"></label>
+  <label>中间格文字<input type="text" id="free" maxlength="8" value="FREE"></label>
+  <label class="chk"><input type="checkbox" id="slips" checked> PDF 末尾附上叫号签（剪开抽签用）</label>
+  <div class="row" style="margin-top:18px">
+    <button type="button" class="main" id="dl">下载 PDF</button>
+    <button type="button" id="shuf">重新洗牌</button>
+  </div>
+  <p id="msg" role="status"></p>
+</form>
+
+<section aria-label="打印预览">
+  <div class="pager">
+    <button type="button" id="prev" aria-label="上一页">‹ 上一页</button>
+    <div id="pl"></div>
+    <button type="button" id="next" aria-label="下一页">下一页 ›</button>
+  </div>
+  <div id="pv"><p class="nojs warn">（卡片预览要在电脑浏览器里打开才会显示）</p><canvas id="cv" role="img" aria-label="宾果卡打印预览"></canvas></div>
+  <p class="note">打印时选 A4、横向、“实际大小 / 100%”。印好后沿中间虚线剪开。</p>
+</section>
+</div></main>
+
+<section id="lib" class="band"><div class="wrap">
+<h2>选择卡片上的图案</h2>
+<p class="hint">点一下选中，再点一下取消。已选 <b id="cnt">0</b> 个，至少要 24 个；选得越多，每张卡越不一样。</p>
+<div class="row">
+  <button type="button" id="all">全选</button>
+  <button type="button" id="none">全部取消</button>
+  <button type="button" id="reset">恢复默认</button>
+</div>
+<div id="grid" class="tiles"><p class="nojs warn">（图案要在电脑浏览器里打开才会显示）</p></div>
+<h3>添加自己的词语</h3>
+<form id="af" class="add" autocomplete="off">
+  <label>图案<input type="text" id="ae" maxlength="12" placeholder="点下方图案" required></label>
+  <label>中文<input type="text" id="az" maxlength="12" required></label>
+  <label>日文<input type="text" id="aj" maxlength="16"></label>
+  <button type="submit" class="main">添加</button>
+</form>
+<div id="pal" class="pal" aria-label="可选图案"></div>
+</div></section>
+
+<section id="host" class="band"><div class="wrap">
+<h2>主持人抽签</h2>
+<p class="hint" style="margin:0">没有纸签也可以用这里在屏幕上随机抽。人多时常会几个人同时 BINGO，可以改成“连成两条线才算赢”。</p>
+<div class="host">
+  <div class="ball">
+    <div id="dE">🎄</div>
+    <div id="dZ">准备开始</div>
+    <div id="dJ">はじめましょう</div>
+    <div class="row">
+      <button type="button" class="main" id="draw">抽下一个</button>
+      <button type="button" id="undo">撤销</button>
+      <button type="button" id="clr">重新开始</button>
+    </div>
+  </div>
+  <div>
+    <p id="dc"></p>
+    <ul id="hist"></ul>
+  </div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">本页面开放至 2026 年 12 月 31 日。设置会保存在这台设备的浏览器里，下次打开还是同一批卡片。按“重新洗牌”会换一批新卡。</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+document.querySelectorAll('.nojs').forEach(e=>e.remove());
+const $=id=>document.getElementById(id);
+const KEY='xmasBingo.v2';
+const RED='#c8102e',GRN='#17603f',INK='#333',PINK='#fdf0f0',GOLD='#fff1bf';
+const FZ='"ZCOOL KuaiLe","Zen Maru Gothic","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+const FJ='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo","Noto Sans JP",sans-serif';
+const FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const FX='"Mountains of Christmas","ZCOOL KuaiLe",Georgia,serif';
+const RULE_Z='横、竖、斜连成一条线，就喊 BINGO！';
+const RULE_J='たて・よこ・ななめ一列そろったら「ビンゴ！」';
+const SLIP_H='叫号签：沿虚线剪开，放进箱子里抽　／　呼び出しカード（切り取って使います）';
+const LIBTXT=`🎄|圣诞树|クリスマスツリー|1
+⭐|星星|ほし|1
+🔔|铃铛|ベル|1
+👼|天使|てんし|1
+🕯️|蜡烛|ろうそく|1
+🎁|礼物|プレゼント|1
+🎅|圣诞老人|サンタクロース|1
+🦌|驯鹿|トナカイ|1
+⛄|雪人|雪だるま|1
+❄️|雪花|雪の結晶|1
+🧦|圣诞袜|くつした|1
+🍪|饼干|クッキー|1
+🎂|蛋糕|ケーキ|1
+🍓|草莓|いちご|1
+🍗|烤鸡|チキン|1
+🍬|糖果|キャンディ|1
+🐑|小羊|ひつじ|1
+🐫|骆驼|らくだ|1
+👑|东方三博士|東方の三博士|1
+👶|婴孩耶稣|幼子イエス|1
+📖|圣经|聖書|1
+⛪|教会|きょうかい|1
+🙏|祷告|お祈り|1
+🎵|赞美诗|賛美歌|1
+🕊️|和平鸽|はと|1
+❤️|爱|あい|1
+🌙|平安夜|聖夜|1
+✨|荣光|栄光|1
+🎺|号角|ラッパ|1
+💌|圣诞卡|カード|1
+🎀|蝴蝶结|リボン|1
+🧣|围巾|マフラー|1
+🧤|手套|てぶくろ|1
+🛷|雪橇|そり|1
+💡|彩灯|イルミネーション|1
+✝️|十字架|じゅうじか|0
+🙌|哈利路亚|ハレルヤ|0
+👪|家人|かぞく|0
+🤝|朋友|ともだち|0
+😊|笑容|えがお|0
+🤶|圣诞老奶奶|サンタのおくさん|0
+🐄|牛|うし|0
+🌾|稻草|わら|0
+🏠|房子|いえ|0
+🌍|世界|せかい|0
+🌃|夜晚|よる|0
+🌨️|下雪|ゆき|0
+🏔️|雪山|ゆきやま|0
+⛸️|滑冰|スケート|0
+🎿|滑雪|スキー|0
+🐧|企鹅|ペンギン|0
+🧸|小熊玩偶|くまのぬいぐるみ|0
+🚂|小火车|きしゃ|0
+🎈|气球|ふうせん|0
+🎉|派对|パーティー|0
+🎹|钢琴|ピアノ|0
+🎸|吉他|ギター|0
+🥁|鼓|たいこ|0
+🎻|小提琴|バイオリン|0
+☕|热可可|ココア|0
+🥛|牛奶|ミルク|0
+🍞|面包|パン|0
+🍎|苹果|りんご|0
+🍊|橘子|みかん|0
+🍫|巧克力|チョコレート|0
+🧁|杯子蛋糕|カップケーキ|0
+🍙|饭团|おにぎり|0
+🍕|披萨|ピザ|0
+🥤|果汁|ジュース|0
+💐|花束|はなたば|0
+🕰️|时钟|とけい|0
+📸|照片|しゃしん|0
+✉️|信|てがみ|0
+🐕|小狗|いぬ|0
+🐈|小猫|ねこ|0`;
+const LIB=LIBTXT.split('\n').map(l=>{const [e,z,j,d]=l.split('|').map(x=>x.trim());return{e,z,j,d:d==='1'}});
+const K=it=>it.e+'|'+it.z;
+const DEFSEL=LIB.filter(it=>it.d).map(K);
+const PAL=[...new Set([...LIB.map(it=>it.e),...('☃️🌲🌟💫🎊🍭🍰🥧🍩🐎🐓🐟🏡🔥🎶🌈☀️🌸🍀🐰🐻🦊🐼🐥⚽🚗✈️⛵'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[])])];
+
+const S={n:55,t:'圣诞宾果',tj:'クリスマスビンゴ',sub:'教会圣诞家庭聚会 ／ 教会クリスマス家族会',free:'FREE',slips:true,sel:DEFSEL,custom:[],seed:(Math.random()*1e9)|0,drawn:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=s=>{$('msg').textContent=s};
+
+let items=[],cards=[],page=0;
+
+function parse(){
+  items=[...LIB,...S.custom].filter(it=>S.sel.includes(K(it)));
+}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(){
+  parse();
+  cards=[];
+  $('cnt').textContent=items.length;
+  if(items.length<24){msg(`图案至少要选 24 个，现在只选了 ${items.length} 个。`);return}
+  const r=rng(S.seed),seen=new Set();
+  while(cards.length<S.n){
+    const a=[...items.keys()];
+    for(let i=a.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[a[i],a[k]]=[a[k],a[i]]}
+    const c=a.slice(0,24),key=c.join();
+    if(!seen.has(key)){seen.add(key);cards.push(c)}
+  }
+}
+
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
+function tx(c,s,x,y,fam,size,col,maxW,wt=''){
+  if(!s)return;
+  let z=size;c.font=`${wt} ${z}px ${fam}`;
+  while(maxW&&c.measureText(s).width>maxW&&z>size*.4){z*=.93;c.font=`${wt} ${z}px ${fam}`}
+  c.fillStyle=col;c.fillText(s,x,y);
+}
+
+// one card = A5 portrait (148.5 × 210 mm); s = px per mm
+function drawCard(c,ox,oy,s,cd,no){
+  const X=v=>ox+v*s,Y=v=>oy+v*s,P=v=>v*s;
+  rr(c,X(6),Y(6),P(136.5),P(198),P(5));c.lineWidth=P(1.6);c.strokeStyle=RED;c.stroke();
+  rr(c,X(8.3),Y(8.3),P(131.9),P(193.4),P(3.4));c.lineWidth=P(.45);c.strokeStyle=GRN;c.stroke();
+  tx(c,'No.'+String(no).padStart(3,'0'),X(134),Y(12.6),FJ,P(3),'#888',0,'700');
+  tx(c,'🎄',X(21),Y(24),FE,P(10),INK);
+  tx(c,'🎄',X(127.5),Y(24),FE,P(10),INK);
+  tx(c,S.t,X(74.25),Y(20.5),FZ,P(10.5),RED,P(88));
+  tx(c,S.tj,X(74.25),Y(29.6),FJ,P(5),GRN,P(88),'700');
+  tx(c,S.sub,X(74.25),Y(36.6),FZ,P(3.7),INK,P(118));
+  const gx=10.25,gy=58,w=25.6;
+  'BINGO'.split('').forEach((L,i)=>{
+    c.beginPath();c.arc(X(gx+w*(i+.5)),Y(49.5),P(5.6),0,Math.PI*2);c.fillStyle=i%2?GRN:RED;c.fill();
+    tx(c,L,X(gx+w*(i+.5)),Y(50),FX,P(8.6),'#fff',0,'700');
+  });
+  for(let r=0;r<5;r++)for(let q=0;q<5;q++){
+    const i=r*5+q,x=gx+q*w,y=gy+r*w,cx=X(x+w/2);
+    c.fillStyle=i===12?GOLD:(r+q)%2?PINK:'#fff';c.fillRect(X(x),Y(y),P(w),P(w));
+    if(i===12){
+      tx(c,S.free,cx,Y(y+11),FX,P(8),RED,P(w-3),'700');
+      tx(c,'自由格',cx,Y(y+17.6),FZ,P(4.3),RED,P(w-2.4));
+      tx(c,'フリー',cx,Y(y+22.1),FJ,P(3.2),GRN,P(w-2.4),'700');
+      continue;
+    }
+    const it=items[cd[i<12?i:i-1]];
+    tx(c,it.e,cx,Y(y+9),FE,P(10),INK,P(w-3));
+    tx(c,it.z,cx,Y(y+17.6),FZ,P(4.3),RED,P(w-2.4));
+    tx(c,it.j,cx,Y(y+22.1),FJ,P(3.2),GRN,P(w-2.4),'700');
+  }
+  c.strokeStyle=GRN;c.lineWidth=P(.45);c.beginPath();
+  for(let k=1;k<5;k++){c.moveTo(X(gx+k*w),Y(gy));c.lineTo(X(gx+k*w),Y(gy+5*w));c.moveTo(X(gx),Y(gy+k*w));c.lineTo(X(gx+5*w),Y(gy+k*w))}
+  c.stroke();c.lineWidth=P(1);c.strokeRect(X(gx),Y(gy),P(5*w),P(5*w));
+  tx(c,RULE_Z,X(74.25),Y(192.2),FZ,P(3.6),INK,P(124));
+  tx(c,RULE_J,X(74.25),Y(197.4),FJ,P(3),INK,P(124),'700');
+}
+
+// caller slips: A4 portrait, 4 × 7
+function drawSlips(c,s,from){
+  const P=v=>v*s,cw=47.5,ch=39.1,top=16;
+  tx(c,SLIP_H,P(105),P(9),FZ,P(3.8),INK,P(190));
+  c.setLineDash([P(1.6),P(1.2)]);c.strokeStyle='#999';c.lineWidth=P(.3);
+  for(let k=0;k<28;k++){
+    const it=items[from+k];if(!it)break;
+    const x=10+(k%4)*cw,y=top+Math.floor(k/4)*ch;
+    c.strokeRect(P(x),P(y),P(cw),P(ch));
+    tx(c,it.e,P(x+cw/2),P(y+12.5),FE,P(14),INK,P(cw-4));
+    tx(c,it.z,P(x+cw/2),P(y+25),FZ,P(5.4),RED,P(cw-4));
+    tx(c,it.j,P(x+cw/2),P(y+31.8),FJ,P(3.9),GRN,P(cw-4),'700');
+  }
+  c.setLineDash([]);
+}
+
+const pages=()=>{const cp=Math.ceil(cards.length/2),sp=S.slips&&cards.length?Math.ceil(items.length/28):0;return{cp,sp,total:cp+sp}};
+function drawPage(c,s,p){
+  const {cp}=pages();
+  c.fillStyle='#fff';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+  c.textAlign='center';c.textBaseline='middle';
+  if(p<cp){
+    for(let k=0;k<2;k++){const i=p*2+k;if(cards[i])drawCard(c,k*148.5*s,0,s,cards[i],i+1)}
+    c.setLineDash([2*s,1.5*s]);c.strokeStyle='#aaa';c.lineWidth=.3*s;
+    c.beginPath();c.moveTo(148.5*s,8*s);c.lineTo(148.5*s,206*s);c.stroke();c.setLineDash([]);
+    tx(c,'✂',148.5*s,4.5*s,FE,4*s,'#888');
+  }else drawSlips(c,s,(p-cp)*28);
+}
+
+function show(){
+  const {cp,total}=pages(),cv=$('cv'),c=cv.getContext('2d');
+  page=Math.max(0,Math.min(page,total-1));
+  $('prev').disabled=page<=0;$('next').disabled=page>=total-1;
+  if(!total){cv.width=cv.height=0;$('pl').textContent='';return}
+  const land=page<cp,W=land?297:210,H=land?210:297,dpr=window.devicePixelRatio||1;
+  const box=$('pv').clientWidth||600,dw=land?box:Math.min(box,box*.7);
+  cv.style.width=dw+'px';cv.width=Math.round(dw*dpr);cv.height=Math.round(dw*dpr*H/W);
+  drawPage(c,cv.width/W,page);
+  const a=page*2+1,b=Math.min(a+1,cards.length);
+  $('pl').textContent=land?`第 ${page+1} / ${total} 页 · 卡片 No.${a}${b>a?'–'+b:''}，共 ${cards.length} 张`:`第 ${page+1} / ${total} 页 · 叫号签`;
+}
+
+function textAll(){return items.map(i=>i.z+i.j).join('')+S.t+S.tj+S.sub+S.free+RULE_Z+RULE_J+SLIP_H+'自由格フリーNo.0123456789'}
+async function fonts(){
+  try{
+    const all=textAll();
+    await Promise.race([
+      Promise.all([document.fonts.load('40px "ZCOOL KuaiLe"',all),document.fonts.load('700 40px "Zen Maru Gothic"',all),document.fonts.load('700 40px "Mountains of Christmas"','BINGO'+S.free)]),
+      new Promise(r=>setTimeout(r,5000))
+    ]);
+  }catch(e){}
+}
+const refresh=()=>fonts().then(show);
+
+async function buildPdf(){
+  const {jsPDF}=window.jspdf,{cp,total}=pages(),s=6,cv=document.createElement('canvas'),c=cv.getContext('2d');
+  let doc=null;
+  for(let p=0;p<total;p++){
+    const land=p<cp,W=land?297:210,H=land?210:297,o=land?'landscape':'portrait';
+    cv.width=W*s;cv.height=H*s;drawPage(c,s,p);
+    if(!doc)doc=new jsPDF({orientation:o,unit:'mm',format:'a4',compress:true});else doc.addPage('a4',o);
+    doc.addImage(cv.toDataURL('image/jpeg',.86),'JPEG',0,0,W,H,undefined,'FAST');
+    msg(`正在生成 PDF… ${p+1} / ${total} 页`);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return doc.output('blob');
+}
+
+$('dl').onclick=async()=>{
+  if(!cards.length)return;
+  if(!window.jspdf){msg('PDF 组件没加载成功，请刷新页面再试。');return}
+  const b=$('dl');b.disabled=true;
+  try{
+    await fonts();
+    const blob=await buildPdf(),name=`christmas-bingo-${cards.length}.pdf`;
+    const inClaude=!!(window.claude&&window.claude.use);
+    const d=inClaude?await window.claude.use('downloads'):null;
+    if(d){
+      try{await d.save({filename:name,data:blob});msg('PDF 已保存。打印时选 A4、实际大小。')}
+      catch(e){msg(e&&e.code==='declined'?'已取消保存。':'保存没有成功，请稍后再试。')}
+    }else if(!inClaude){
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+      msg('PDF 已下载。打印时选 A4、实际大小。');
+    }else msg('这个页面视图不能下载文件。请在 claude.ai 里打开本页，或使用离线 HTML 版本。');
+  }catch(e){msg('生成 PDF 时出错了：'+(e&&e.message||e))}
+  finally{b.disabled=false}
+};
+
+const F=['n','t','tj','sub','free'];
+function load(){F.forEach(k=>{$(k).value=S[k]});$('slips').checked=S.slips}
+let tm;
+function onEdit(){
+  clearTimeout(tm);
+  tm=setTimeout(()=>{
+    F.forEach(k=>{S[k]=$(k).value});
+    S.n=Math.max(1,Math.min(300,parseInt(S.n,10)||1));
+    S.slips=$('slips').checked;
+    S.drawn=S.drawn.filter(i=>i<items.length);
+    msg('');gen();save();refresh();renderDraw();
+  },300);
+}
+$('f').addEventListener('input',onEdit);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('shuf').onclick=()=>{S.seed=(Math.random()*1e9)|0;page=0;gen();save();show();msg(`已换成新的一批 ${cards.length} 张卡。`)};
+function renderLib(){
+  const all=[...LIB.map(it=>({it,c:0})),...S.custom.map((it,i)=>({it,c:1,i}))];
+  $('grid').innerHTML=all.map(({it,c,i})=>`<button type="button" class="tile" data-k="${esc(K(it))}" aria-pressed="${S.sel.includes(K(it))}"><span class="e">${esc(it.e)}</span><span class="z">${esc(it.z)}</span><span class="j">${esc(it.j)}</span>${c?`<span class="x" data-i="${i}" title="删除">✕</span>`:''}</button>`).join('');
+}
+function libChanged(){S.drawn=[];msg('');gen();save();renderLib();refresh();renderDraw()}
+$('grid').onclick=e=>{
+  const x=e.target.closest('.x'),t=e.target.closest('.tile');if(!t)return;
+  const k=t.dataset.k;
+  if(x){S.custom.splice(+x.dataset.i,1);S.sel=S.sel.filter(v=>v!==k)}
+  else S.sel=S.sel.includes(k)?S.sel.filter(v=>v!==k):[...S.sel,k];
+  libChanged();
+};
+$('all').onclick=()=>{S.sel=[...LIB,...S.custom].map(K);libChanged()};
+$('none').onclick=()=>{S.sel=[];libChanged()};
+$('reset').onclick=()=>{S.sel=[...DEFSEL];S.custom=[];libChanged()};
+$('pal').innerHTML=PAL.map(e=>`<button type="button" aria-label="${e}">${e}</button>`).join('');
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b){$('ae').value=b.textContent;$('az').focus()}};
+$('af').onsubmit=e=>{
+  e.preventDefault();
+  const it={e:$('ae').value.trim(),z:$('az').value.trim(),j:$('aj').value.trim()};
+  if(!it.e||!it.z)return;
+  if(![...LIB,...S.custom].some(v=>K(v)===K(it)))S.custom.push(it);
+  if(!S.sel.includes(K(it)))S.sel.push(K(it));
+  $('ae').value=$('az').value=$('aj').value='';
+  libChanged();msg(`已添加：${it.z}`);
+};
+$('prev').onclick=()=>{page--;show()};
+$('next').onclick=()=>{page++;show()};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft'&&page>0){page--;show()}if(e.key==='ArrowRight'){page++;show()}});
+const ro=new ResizeObserver(()=>show());ro.observe($('pv'));
+
+function renderDraw(){
+  const last=items[S.drawn[S.drawn.length-1]];
+  $('dE').textContent=last?last.e:'🎄';
+  $('dZ').textContent=last?last.z:'准备开始';
+  $('dJ').textContent=last?last.j:'はじめましょう';
+  $('dc').textContent=`已抽 ${S.drawn.length} / ${items.length} 个（按顺序）`;
+  $('hist').innerHTML=S.drawn.map((i,k)=>`<li>${k+1}. ${esc(items[i].e)} ${esc(items[i].z)}</li>`).join('');
+  $('draw').disabled=S.drawn.length>=items.length;$('undo').disabled=!S.drawn.length;
+}
+$('draw').onclick=()=>{
+  const left=items.map((_,i)=>i).filter(i=>!S.drawn.includes(i));
+  if(!left.length)return;
+  S.drawn.push(left[Math.floor(Math.random()*left.length)]);save();renderDraw();
+};
+$('undo').onclick=()=>{S.drawn.pop();save();renderDraw()};
+$('clr').onclick=()=>{S.drawn=[];save();renderDraw()};
+
+load();gen();renderLib();show();renderDraw();refresh();
+}
+</script>
+</body>
+</html>
